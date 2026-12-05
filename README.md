@@ -36,12 +36,13 @@ Site configuration lives in `.env`, which is committed to the repository. Edit i
 ```env
 VITE_DONATION_URL=https://your-fundraising-platform.example/donate
 VITE_FUNDS_RAISED=10000
+VITE_FUNDS_RAISED_DATE=November 19, 2026
 VITE_CONTACT_EMAIL=contact@cicsnw.org
 ```
 
 To try values locally without committing them, put overrides in `.env.local` (git-ignored).
 
-The environment file controls the fundraising totals and milestones, sponsorship amount, contact details, address, CRA registration number, social links, and prayer-time URLs. Monetary values are entered as plain numbers without `$` signs or commas. Once a milestone's date passes, it is dropped from the site and its amount is added to the next one. Restart the development server after changing an environment variable.
+The environment file controls the fundraising totals and milestones, sponsorship amount, contact details, address, CRA registration number, social links, and prayer-time URLs. Monetary values are entered as plain numbers without `$` signs or commas. The card at the top of the home page shows progress towards the next milestone. Update `VITE_FUNDS_RAISED_DATE` whenever `VITE_FUNDS_RAISED` changes, or leave it blank to hide the "As of" line. Once a milestone's date passes, it is dropped from the site and its amount is added to the next one. Restart the development server after changing an environment variable.
 
 All variables exposed to the browser must begin with `VITE_`. These values are public configuration, not secrets, which is why `.env` can be committed. Never put a real secret in `.env`.
 

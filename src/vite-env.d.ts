@@ -3,6 +3,7 @@
 interface ImportMetaEnv {
   readonly VITE_DONATION_URL?: string;
   readonly VITE_FUNDS_RAISED?: string;
+  readonly VITE_FUNDS_RAISED_DATE?: string;
   readonly VITE_FUNDRAISING_GOAL?: string;
   readonly VITE_LAND_ACQUISITION_COST?: string;
   readonly VITE_INITIAL_BUILDING_COST?: string;

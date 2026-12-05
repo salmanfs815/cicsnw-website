@@ -6,3 +6,16 @@ export function upcomingMilestones(milestones: Milestone[], today: string): Mile
   const carriedOver = milestones.filter((milestone) => !isAhead(milestone)).reduce((sum, milestone) => sum + milestone.amount, 0);
   return milestones.filter(isAhead).map((milestone, index) => index === 0 ? { ...milestone, amount: milestone.amount + carriedOver } : milestone);
 }
+
+/**
+ * What the fund card counts towards: the next milestone the money raised has not yet covered.
+ * Amounts are running totals, so everything raised so far counts. Null once nothing is left to reach.
+ */
+export function currentTarget(upcoming: Milestone[], fundsRaised: number) {
+  let total = 0;
+  for (const milestone of upcoming) {
+    total += milestone.amount;
+    if (fundsRaised < total) return { amount: total, date: milestone.date };
+  }
+  return null;
+}

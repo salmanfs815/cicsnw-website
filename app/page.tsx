@@ -7,7 +7,7 @@ import { siteConfig } from "./siteConfig";
 import { assetPath } from "./assetPath";
 import { donateTracking } from "./analytics";
 import { todayKey } from "./dates";
-import { upcomingMilestones } from "./milestones";
+import { currentTarget, upcomingMilestones } from "./milestones";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 import ScrollToTopButton from "./components/ScrollToTopButton";
@@ -37,14 +37,14 @@ function compactNumber(amount: number) {
   return String(amount);
 }
 
-const progressPercent = siteConfig.fundraisingGoal > 0
-  ? Math.min(100, (siteConfig.fundsRaised / siteConfig.fundraisingGoal) * 100)
-  : 0;
-const progressLabel = `${Number(progressPercent.toFixed(2))}%`;
 const classesEmailHref = `mailto:${siteConfig.classesEmail}?subject=Evening%20Quran%20Classes`;
 
 const milestones = upcomingMilestones(siteConfig.milestones, todayKey());
-const nextMilestone = milestones.at(0);
+// With no milestone left to reach, the fund card falls back to the overall goal.
+const target = currentTarget(milestones, siteConfig.fundsRaised);
+const targetAmount = target?.amount ?? siteConfig.fundraisingGoal;
+const progressPercent = targetAmount > 0 ? Math.min(100, (siteConfig.fundsRaised / targetAmount) * 100) : 0;
+const progressLabel = `${Number(progressPercent.toFixed(1))}%`;
 
 const ambassadorPaths = [
   { number: "01", name: "Donate or pledge $10,000", detail: "Become an ambassador yourself with a personal gift or pledge.", href: siteConfig.donationUrl, tracking: donateTracking("ambassador-pledge") },
@@ -54,7 +54,7 @@ const ambassadorPaths = [
 const primaryLinks = [
   { href: "#project", label: "Masjid Project" },
   ...(hasPrograms ? [{ href: "#programs", label: "Programs" }] : []),
-  ...(nextMilestone ? [{ href: "#milestones", label: "Milestones" }] : []),
+  ...(milestones.length > 0 ? [{ href: "#milestones", label: "Milestones" }] : []),
   { href: "#prayer-times", label: "Prayer Times" },
   { href: "#gallery", label: "Gallery" },
   { href: "#about", label: "About" },
@@ -123,23 +123,22 @@ export default function Home() {
         </div>
 
         <aside className="fund-card" aria-label="Fundraising goal">
-          <p className="card-kicker">Our shared goal</p>
-          <p className="goal-amount">{compactAmount(siteConfig.fundraisingGoal)}</p>
-          <div className="cost-row"><span>Land acquisition</span><strong>{compactAmount(siteConfig.landAcquisitionCost)}</strong></div>
-          <div className="cost-row"><span>Initial extensible building</span><strong>{compactAmount(siteConfig.initialBuildingCost)}</strong></div>
+          <p className="card-kicker">{target ? "Next milestone" : "Our shared goal"}</p>
+          <p className="goal-amount">{compactAmount(targetAmount)}</p>
+          {target && <p className="goal-date">by {target.date}</p>}
           <div className="progress-summary">
-            <div><span>Raised so far</span><strong>{currency.format(siteConfig.fundsRaised)}</strong></div>
-            <span>{progressLabel} of goal</span>
+            <p><strong>{currency.format(siteConfig.fundsRaised)}</strong> raised</p>
+            <span>{progressLabel}</span>
           </div>
-          <div className="fund-rule" role="progressbar" aria-label="Fundraising progress" aria-valuemin={0} aria-valuemax={siteConfig.fundraisingGoal} aria-valuenow={siteConfig.fundsRaised} aria-valuetext={`${currency.format(siteConfig.fundsRaised)} raised of ${currency.format(siteConfig.fundraisingGoal)}`}>
+          <div className="fund-rule" role="progressbar" aria-label={target ? "Progress to the next milestone" : "Fundraising progress"} aria-valuemin={0} aria-valuemax={targetAmount} aria-valuenow={Math.min(siteConfig.fundsRaised, targetAmount)} aria-valuetext={`${currency.format(siteConfig.fundsRaised)} raised of ${currency.format(targetAmount)}`}>
             <span style={{ width: `${progressPercent}%` }} />
           </div>
-          {nextMilestone && (
-            <>
-              <p className="next-date">Next milestone</p>
-              <div className="milestone-callout"><strong>{compactAmount(nextMilestone.amount)}</strong><span>by {nextMilestone.date}</span></div>
-            </>
-          )}
+          {siteConfig.fundsRaisedDate && <p className="funds-date">As of {siteConfig.fundsRaisedDate}</p>}
+          <div className="cost-breakdown">
+            {target && <div className="cost-row cost-total"><span>Our shared goal</span><strong>{compactAmount(siteConfig.fundraisingGoal)}</strong></div>}
+            <div className="cost-row"><span>Land acquisition</span><strong>{compactAmount(siteConfig.landAcquisitionCost)}</strong></div>
+            <div className="cost-row"><span>Initial extensible building</span><strong>{compactAmount(siteConfig.initialBuildingCost)}</strong></div>
+          </div>
         </aside>
       </section>
 
@@ -185,7 +184,7 @@ export default function Home() {
 
       <ProgramsSection />
 
-      {nextMilestone && <section className="milestone-section section" id="milestones">
+      {milestones.length > 0 && <section className="milestone-section section" id="milestones">
         <div className="section-heading section-heading-light">
           <p className="eyebrow">A transparent path forward</p>
           <h2>Upcoming Payments</h2>

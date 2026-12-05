@@ -13,6 +13,7 @@ function numberValue(name: string, value: string | undefined) {
 export const siteConfig = {
   donationUrl: requiredValue("VITE_DONATION_URL", import.meta.env.VITE_DONATION_URL),
   fundsRaised: numberValue("VITE_FUNDS_RAISED", import.meta.env.VITE_FUNDS_RAISED),
+  fundsRaisedDate: import.meta.env.VITE_FUNDS_RAISED_DATE?.trim() ?? "",
   fundraisingGoal: numberValue("VITE_FUNDRAISING_GOAL", import.meta.env.VITE_FUNDRAISING_GOAL),
   landAcquisitionCost: numberValue("VITE_LAND_ACQUISITION_COST", import.meta.env.VITE_LAND_ACQUISITION_COST),
   initialBuildingCost: numberValue("VITE_INITIAL_BUILDING_COST", import.meta.env.VITE_INITIAL_BUILDING_COST),
