@@ -10,7 +10,6 @@ const ambassadors = ambassadorData as Ambassador[];
 
 const phoneHref = `tel:${siteConfig.phone.replace(/[^+\d]/g, "")}`;
 const ambassadorEmailHref = `mailto:${siteConfig.contactEmail}?subject=Ambassador%20Program`;
-const currentYear = new Date().getFullYear();
 
 const navLinks = [
   { href: "#how-it-works", label: "How it works" },
@@ -30,7 +29,7 @@ const steps = [
   },
   {
     title: "Reach $10,000",
-    detail: "Donate or pledge $10,000 yourself, or share the brochure with your network and collect $10,000 in donations and pledges, before year end.",
+    detail: "Donate or pledge $10,000 yourself, or share the brochure with your network and collect $10,000 in donations and pledges.",
   },
   {
     title: "Bring it back",
@@ -60,7 +59,7 @@ export default function AmbassadorPage() {
         <p className="hero-lede">
           Ambassadors help spread the word about New West Masjid within their own social circles &mdash; family, friends,
           neighbours, and coworkers. You become an Ambassador by donating or pledging $10,000 yourself, or by
-          fundraising $10,000 from your network, before the end of {currentYear}. There are no regular meetings or
+          fundraising $10,000 from your network. There are no regular meetings or
           targets to hit on a schedule; you simply carry a few brochures and share them as opportunities come up in
           daily life.
         </p>
@@ -115,7 +114,7 @@ export default function AmbassadorPage() {
         <div className="section-heading">
           <p className="eyebrow dark">Ambassador recognition</p>
           <h2>Reach $10,000 and you&apos;re recognized here.</h2>
-          <p>Whether you donate or pledge $10,000 yourself, or fundraise a combined $10,000 from your network before year end, we recognize your effort on this page.</p>
+          <p>Whether you donate or pledge $10,000 yourself, or fundraise a combined $10,000 from your network, we recognize your effort on this page.</p>
         </div>
         {ambassadors.length > 0 ? (
           <ul className="ambassador-wall">
@@ -153,7 +152,7 @@ export default function AmbassadorPage() {
           </a>
           <div>
             <span className="contact-label">In person</span>
-            <span className="contact-value">Taiba Musalla</span>
+            <span className="contact-value">Taiba Musallah</span>
             <p>Speak to a committee member at {siteConfig.addressLine1}, {siteConfig.addressLine2}.</p>
           </div>
         </div>

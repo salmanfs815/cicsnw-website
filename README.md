@@ -5,7 +5,7 @@
 [![cicsnw.org](https://img.shields.io/website?url=https%3A%2F%2Fcicsnw.org&label=cicsnw.org)](https://cicsnw.org)
 [![Last commit](https://img.shields.io/github/last-commit/salmanfs815/cicsnw-website/main)](https://github.com/salmanfs815/cicsnw-website/commits/main)
 
-Static fundraising and community website for CICSNW, Taiba Musalla, and the New West Masjid project.
+Static fundraising and community website for CICSNW, Taiba Musallah, and the New West Masjid project.
 
 The site has no backend, database, accounts, or login requirement. A production build consists entirely of static HTML, CSS, JavaScript, and image files that can be hosted by any normal static hosting service.
 
@@ -16,6 +16,7 @@ The site has no backend, database, accounts, or login requirement. A production 
 - Vite 8 for local development and production builds
 - Plain CSS in `app/globals.css` for the visual design and responsive layout
 - JSON in `content/gallery.json` and `content/ambassadors.json` for maintainable content lists
+- One text file per program in `content/programs/`
 
 The site is a small multi-page Vite build. The main page component is `app/page.tsx`, with browser entry point `src/main.tsx` and HTML entry `index.html`. The Ambassador Program page component is `app/ambassador/page.tsx`, with browser entry point `src/ambassador.tsx` and HTML entry `ambassador.html`. Both pages share the header, footer, and scroll-to-top button in `app/components/`. Files placed in `public/` are copied unchanged to the root of the production site.
 
@@ -40,7 +41,7 @@ VITE_CONTACT_EMAIL=contact@cicsnw.org
 
 To try values locally without committing them, put overrides in `.env.local` (git-ignored).
 
-The environment file controls the fundraising totals and milestones, sponsorship amount, contact details, address, CRA registration number, social links, and prayer-time URLs. Monetary values are entered as plain numbers without `$` signs or commas. Restart the development server after changing an environment variable.
+The environment file controls the fundraising totals and milestones, sponsorship amount, contact details, address, CRA registration number, social links, and prayer-time URLs. Monetary values are entered as plain numbers without `$` signs or commas. Once a milestone's date passes, it is dropped from the site and its amount is added to the next one. Restart the development server after changing an environment variable.
 
 All variables exposed to the browser must begin with `VITE_`. These values are public configuration, not secrets, which is why `.env` can be committed. Never put a real secret in `.env`.
 
@@ -121,6 +122,44 @@ This works with services such as Cloudflare Pages, Netlify, Vercel static hostin
 
 If the site is hosted below a subdirectory instead of at the domain root, set `VITE_BASE_PATH` to that path before building.
 
+## Adding programs and events
+
+Programs appear in the **Upcoming Programs** bar under the hero (the next three with a date) and in the poster row further down the home page.
+
+1. Add the poster to `public/programs/`. Any shape works, since posters are shown whole. Aim for about 1080 pixels wide and under 300 KB.
+2. Add a text file to `content/programs/`, such as `winter-series.md`. The details go between the two `---` lines, and the social media caption is pasted below them:
+
+```text
+---
+title: Seerah Class
+poster: /programs/seerah-class.webp
+alt: Seerah Class with Mufti Nabil Khan, Tuesdays after Isha, free
+weekday: Tuesday
+time: After Isha
+link: https://www.youtube.com/playlist?list=PLWJsbOMKHcBw
+linkLabel: Watch recordings
+---
+Join us every Tuesday after Isha...
+```
+
+`title`, `poster`, `alt`, and `time` are required. `alt` should repeat the key details written on the poster, for people using screen readers. In the caption, hashtags are removed, and web addresses, emails, and phone numbers written like `604-780-0048` become links.
+
+| To show | Add |
+| --- | --- |
+| A weekly program | `weekday: Tuesday` |
+| A weekly program that begins later, or is on a break | also `starts: 2027-01-12` (no earlier "next" date is shown) |
+| A weekly program with a last day | also `until: 2027-03-30` |
+| A one-day event | `date: 2026-12-19` |
+| An event over several days | `date: 2026-12-20` and `until: 2026-12-22` |
+| A limited-time item without a schedule | `until: 2027-01-31` |
+| Something ongoing | none of these |
+
+Optional: `location` for events held elsewhere, and `link` with `linkLabel` for a button. Dates are written as `YYYY-MM-DD`.
+
+Next dates are worked out automatically, and a program disappears the day after it ends. Its file can stay in the folder or be deleted. When a weekly class is cancelled, set `starts` to the date it resumes.
+
+The build checks every file and stops with a message naming the file if something is missing, misspelled, or the poster can't be found. Push the change to `main`, then [deploy to Bluehost](#bluehost-live) to publish it.
+
 ## Adding gallery photos
 
 1. Add an optimized `.jpg`, `.png`, `.webp`, or `.avif` image to `public/gallery/`.
@@ -130,7 +169,7 @@ If the site is hosted below a subdirectory instead of at the domain root, set `V
 [
   {
     "src": "/gallery/community-iftar.webp",
-    "alt": "Families gathering for a community iftar at Taiba Musalla",
+    "alt": "Families gathering for a community iftar at Taiba Musallah",
     "caption": "Community iftar"
   }
 ]
@@ -159,6 +198,8 @@ Push the change to `main`, then [deploy to Bluehost](#bluehost-live) to publish 
 
 The supplied logo is stored at `public/cicsnw-logo.png`. Replace that file with the same filename to update the logo everywhere without editing the page component.
 
+`public/share-image.jpg` (1200 × 630 pixels) is the preview picture shown when the home, ambassador, or donate page is shared on WhatsApp, Facebook, and similar apps. These apps keep old previews for a while after the file changes.
+
 ## Prayer times
 
 The live timetable (`app/components/PrayerTimes.tsx`) is the site's own design, filled with data from the Masjidal API. Set the public Masjidal API key (`msj_pk_…`, from Masjidal **Integrations → Widgets → Publish → Embed**) as `VITE_MASJIDAL_API_KEY` in `.env`. The key only works on the domains allowed for it in Masjidal, so the timetable cannot load on `localhost`. If the key is blank or the request fails, only the Awqat link (`VITE_AWQAT_URL`) is shown; that page is also the card's monthly timetable link.
@@ -169,11 +210,13 @@ The site uses [Umami Cloud](https://cloud.umami.is) for privacy-friendly, cookie
 
 To enable it, add the site in Umami, copy its website ID, and set `VITE_UMAMI_WEBSITE_ID` in `.env`. The tracker is only added to production builds, so `npm run dev` never records visits. Leaving the variable blank builds the site without analytics.
 
-Every donate link sends a **Donate click** event with a `location` property (`header`, `header-mobile`, `mobile-menu`, `hero`, `sponsor`, `ambassador-pledge`, or `footer`). New donate links should use the same tracking:
+Every donate link sends a **Donate click** event with a `location` property (`header`, `header-mobile`, `mobile-menu`, `hero`, `programs`, `sponsor`, `ambassador-pledge`, or `footer`). New donate links should use the same tracking:
 
 ```tsx
 <a href={siteConfig.donationUrl} {...donateTracking("new-location")}>Donate</a>
 ```
+
+Opening a program poster sends **Program poster open**, and using a program's link sends **Program link click**. Both carry a `program` property with the file name, such as `seerah-class`.
 
 Umami records the click, not the donation itself; completed donations are reported by the donation platform.
 

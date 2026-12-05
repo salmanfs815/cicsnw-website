@@ -19,7 +19,7 @@ export default function SiteHeader({ navLinks, homeHref = "#top" }: { navLinks: 
   return (
     <header className="site-header">
       <a className="brand" href={homeHref} aria-label="CICSNW home">
-        <img className="brand-logo" src={assetPath("cicsnw-logo.png")} alt="CICSNW — Canada Islamic Cultural Society, Taiba Musalla" />
+        <img className="brand-logo" src={assetPath("cicsnw-logo.png")} alt="CICSNW — Canada Islamic Cultural Society, Taiba Musallah" />
       </a>
       <nav className="desktop-nav" aria-label="Primary navigation">
         {navLinks.map((link) => <a href={link.href} key={link.href}>{link.label}</a>)}

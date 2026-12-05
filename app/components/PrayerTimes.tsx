@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
+import { addDays, MASJID_TIME_ZONE } from "../dates";
 import { siteConfig } from "../siteConfig";
 
 const API_URL = "https://api.masjidal.com/timings";
 const API_ACCEPT = "application/vnd.masjidal.com.v1+json";
-// Prayer times are local to the musalla, so "now" is always read in its timezone,
-// whatever timezone the visitor's device is set to.
-const MASJID_TIME_ZONE = "America/Vancouver";
 const DAYS_SHOWN = 7;
 const CLOCK_TICK_MS = 30_000;
 
@@ -50,11 +48,6 @@ const masjidClock = new Intl.DateTimeFormat("en-CA", {
 function masjidNow() {
   const parts = Object.fromEntries(masjidClock.formatToParts(new Date()).map((part) => [part.type, part.value]));
   return { dateKey: `${parts.year}-${parts.month}-${parts.day}`, minutes: Number(parts.hour) * 60 + Number(parts.minute) };
-}
-
-function addDays(dateKey: string, days: number) {
-  const [year, month, day] = dateKey.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 }
 
 /** Minutes after midnight for times like "6:48 AM"; null for blanks such as "N/A". */

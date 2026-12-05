@@ -6,10 +6,13 @@ import type { CustomArrowProps, Settings } from "react-slick";
 import { siteConfig } from "./siteConfig";
 import { assetPath } from "./assetPath";
 import { donateTracking } from "./analytics";
+import { todayKey } from "./dates";
+import { upcomingMilestones } from "./milestones";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 import ScrollToTopButton from "./components/ScrollToTopButton";
 import PrayerTimes from "./components/PrayerTimes";
+import { hasPrograms, ProgramsBar, ProgramsSection } from "./components/Programs";
 
 type GalleryItem = { src: string; alt: string; caption?: string };
 type FaqItem = { question: string; answer: string };
@@ -40,7 +43,8 @@ const progressPercent = siteConfig.fundraisingGoal > 0
 const progressLabel = `${Number(progressPercent.toFixed(2))}%`;
 const classesEmailHref = `mailto:${siteConfig.classesEmail}?subject=Evening%20Quran%20Classes`;
 
-const currentYear = new Date().getFullYear();
+const milestones = upcomingMilestones(siteConfig.milestones, todayKey());
+const nextMilestone = milestones.at(0);
 
 const ambassadorPaths = [
   { number: "01", name: "Donate or pledge $10,000", detail: "Become an ambassador yourself with a personal gift or pledge.", href: siteConfig.donationUrl, tracking: donateTracking("ambassador-pledge") },
@@ -49,7 +53,8 @@ const ambassadorPaths = [
 
 const primaryLinks = [
   { href: "#project", label: "Masjid Project" },
-  { href: "#milestones", label: "Milestones" },
+  ...(hasPrograms ? [{ href: "#programs", label: "Programs" }] : []),
+  ...(nextMilestone ? [{ href: "#milestones", label: "Milestones" }] : []),
   { href: "#prayer-times", label: "Prayer Times" },
   { href: "#gallery", label: "Gallery" },
   { href: "#about", label: "About" },
@@ -129,10 +134,16 @@ export default function Home() {
           <div className="fund-rule" role="progressbar" aria-label="Fundraising progress" aria-valuemin={0} aria-valuemax={siteConfig.fundraisingGoal} aria-valuenow={siteConfig.fundsRaised} aria-valuetext={`${currency.format(siteConfig.fundsRaised)} raised of ${currency.format(siteConfig.fundraisingGoal)}`}>
             <span style={{ width: `${progressPercent}%` }} />
           </div>
-          <p className="next-date">First milestone</p>
-          <div className="milestone-callout"><strong>{compactAmount(siteConfig.milestones[0].amount)}</strong><span>by {siteConfig.milestones[0].date}</span></div>
+          {nextMilestone && (
+            <>
+              <p className="next-date">Next milestone</p>
+              <div className="milestone-callout"><strong>{compactAmount(nextMilestone.amount)}</strong><span>by {nextMilestone.date}</span></div>
+            </>
+          )}
         </aside>
       </section>
+
+      <ProgramsBar />
 
       <section className="intro-section section" id="project">
         <div className="section-heading">
@@ -172,14 +183,16 @@ export default function Home() {
         </article>
       </section>
 
-      <section className="milestone-section section" id="milestones">
+      <ProgramsSection />
+
+      {nextMilestone && <section className="milestone-section section" id="milestones">
         <div className="section-heading section-heading-light">
           <p className="eyebrow">A transparent path forward</p>
           <h2>Upcoming Payments</h2>
           <p>Each target moves our community closer to a new masjid.</p>
         </div>
         <ol className="timeline">
-          {siteConfig.milestones.map((milestone, index) => (
+          {milestones.map((milestone, index) => (
             <li key={milestone.date}>
               <span className="step">0{index + 1}</span>
               <span className="timeline-dot" aria-hidden="true" />
@@ -189,14 +202,14 @@ export default function Home() {
             </li>
           ))}
         </ol>
-      </section>
+      </section>}
 
       <section className="sponsor-section section">
         <div className="sponsor-number" aria-hidden="true">{compactNumber(siteConfig.sponsorshipAmount)}</div>
         <div className="sponsor-copy">
           <p className="eyebrow dark">A lasting sadaqa jariya</p>
           <h2>Sponsor a prayer space.</h2>
-          <p>With a {currency.format(siteConfig.sponsorshipAmount)} gift, help create a dedicated musalla spot where generations can stand together in salah.</p>
+          <p>With a {currency.format(siteConfig.sponsorshipAmount)} gift, help create a dedicated musallah spot where generations can stand together in salah.</p>
         </div>
         <a className="button" href={siteConfig.donationUrl} {...donateTracking("sponsor")}>Sponsor a spot — {currency.format(siteConfig.sponsorshipAmount)}</a>
       </section>
@@ -219,7 +232,7 @@ export default function Home() {
           <h2>Become an Ambassador</h2>
           <p>
             Ambassadors are individuals who donate or pledge $10,000 themselves, or fundraise $10,000 from their
-            family, friends, and network, before the end of {currentYear}. It&apos;s a low-effort way to make a
+            family, friends, and network. It&apos;s a low-effort way to make a
             lasting impact &mdash; no regular meetings required.
           </p>
           <a className="button button-light" href={assetPath("ambassador.html")}>Learn more &amp; sign up</a>
@@ -236,7 +249,7 @@ export default function Home() {
 
       <section className="community-section section" id="prayer-times">
         <div className="prayer-card">
-          <div className="mini-heading"><p className="eyebrow dark">Pray with us</p><h2>Prayer times</h2><p>Live timetable for Taiba Musalla in New Westminster.</p></div>
+          <div className="mini-heading"><p className="eyebrow dark">Pray with us</p><h2>Prayer times</h2><p>Live timetable for Taiba Musallah in New Westminster.</p></div>
           <div className="prayer-widget-card">
             <div className="live-badge"><span aria-hidden="true" /> Live timetable</div>
             <PrayerTimes />
@@ -245,7 +258,7 @@ export default function Home() {
         <aside className="classes-card">
           <p className="eyebrow">Learning at Taiba</p>
           <h2>Evening Quran classes</h2>
-          <p>Taiba Musalla offers evening Quran classes for children in a welcoming community setting.</p>
+          <p>Taiba Musallah offers evening Quran classes for children in a welcoming community setting.</p>
           <a className="text-link" href={classesEmailHref}>Ask about registration <span aria-hidden="true">→</span></a>
         </aside>
       </section>
@@ -253,11 +266,11 @@ export default function Home() {
       <section className="gallery-section section" id="gallery">
         <div className="section-heading">
           <p className="eyebrow dark">Our community</p>
-          <h2>Moments at Taiba Musalla.</h2>
+          <h2>Moments at Taiba Musallah.</h2>
           <p>Prayer, learning and community life in New Westminster.</p>
         </div>
         {galleryItems.length > 0 ? (
-          <div className="gallery-carousel" role="region" aria-label="Taiba Musalla community photo gallery">
+          <div className="gallery-carousel" role="region" aria-label="Taiba Musallah community photo gallery">
             <Slider
               {...gallerySettings}
               key={gallerySlidesToShow}
@@ -318,7 +331,7 @@ export default function Home() {
         <p className="eyebrow dark">About CICS</p>
         <div className="about-grid">
           <h2>Faith, learning and belonging in the heart of New Westminster.</h2>
-          <div><p>Canada Islamic Cultural Society operates Taiba Musalla, serving the community through daily prayer, Jumu&apos;ah and Quran learning.</p><p>New West Masjid is the next chapter: a permanent, sustainable home for worship and community life.</p></div>
+          <div><p>Canada Islamic Cultural Society operates Taiba Musallah, serving the community through daily prayer, Jumu&apos;ah and Quran learning.</p><p>New West Masjid is the next chapter: a permanent, sustainable home for worship and community life.</p></div>
         </div>
       </section>
 
